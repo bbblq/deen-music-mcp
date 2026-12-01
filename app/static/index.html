@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deen Music MCP · 管理面板</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --card-border: #1f293d;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --input-bg: #0d1320;
+      --code-bg: #080c14;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 24px 18px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--card-border);
+    }
+    .brand h1 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    }
+    .badge-indigo { background: rgba(99,102,241,.16); color: #a5b4fc; border: 1px solid rgba(99,102,241,.35); }
+    .badge-green { background: rgba(16,185,129,.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
+    .badge-amber { background: rgba(245,158,11,.14); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
+    .badge-muted { background: rgba(148,163,184,.12); color: var(--muted); border: 1px solid rgba(148,163,184,.25); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .full { grid-column: 1 / -1; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 500; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    input[type="text"], input[type="password"], input[type="url"], select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      background: var(--input-bg); color: var(--text);
+      border: 1px solid #29354d; font-size: 13.5px; outline: none;
+      transition: border-color .15s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > * { flex: 1; }
+    .row > .shrink { flex: 0 0 auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 8px; border: 1px solid transparent;
+      font-size: 13.5px; font-weight: 500; cursor: pointer; transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #1c2538; color: var(--text); border-color: #2c3a56; }
+    .btn-secondary:hover { background: #26324b; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; background: var(--input-bg); border: 1px solid #1f2a40;
+      margin-bottom: 12px;
+    }
+    .switch-row span { font-size: 13.5px; }
+    .switch-row small { display: block; color: var(--muted); font-size: 12px; }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    .accounts-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .acc-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--input-bg); border: 1px solid #1f2a40;
+      font-size: 13px;
+    }
+    .acc-meta { color: var(--muted); font-size: 12px; }
+
+    .plat-checks { display: flex; flex-wrap: wrap; gap: 12px; }
+    .plat-check {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px; background: var(--input-bg); border: 1px solid #26334d;
+      font-size: 13px; cursor: pointer;
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab {
+      padding: 7px 13px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      background: var(--input-bg); color: var(--muted); border: 1px solid #233049;
+    }
+    .tab.active { background: rgba(99,102,241,.2); color: #c7d2fe; border-color: var(--accent); font-weight: 500; }
+
+    .code-wrap { position: relative; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px;
+      background: var(--code-bg); border: 1px solid #1c263b;
+      color: #dbeafe; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+      max-height: 440px; overflow-y: auto;
+    }
+    .endpoint-box {
+      padding: 10px 12px; border-radius: 10px; background: var(--code-bg); border: 1px solid #1c263b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+      color: #93c5fd; margin-top: 10px;
+    }
+    .endpoint-box div { margin: 3px 0; word-break: break-all; }
+
+    #toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 999;
+      padding: 11px 16px; border-radius: 10px; background: #1e293b; color: #fff;
+      border: 1px solid #334155; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      font-size: 13.5px; opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all .2s;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.ok { border-color: var(--green); }
+    #toast.err { border-color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🎵 Deen Music MCP <span class="badge badge-indigo" id="version-badge">v1.0.0</span></h1>
+        <p>独立内网配置后台（端口 45611，请勿暴露公网）· MCP 服务运行在独立端口 45610</p>
+      </div>
+      <div class="row shrink" style="flex:0 0 auto;">
+        <button class="btn btn-secondary" id="btn-sync">🔄 同步 Deen 状态</button>
+        <button class="btn btn-primary" id="btn-save">💾 保存并立即生效</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Deen 连接配置 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Deen 后端连接</h2>
+          <span class="badge badge-muted" id="conn-badge">未检测</span>
+        </div>
+        <div class="field">
+          <label for="deen_base_url">Deen 访问地址</label>
+          <input type="url" id="deen_base_url" placeholder="http://host.docker.internal:45600/app/deen-music-downloader" />
+          <div class="hint">Docker 内访问宿主机推荐填 <code>http://host.docker.internal:45600/app/deen-music-downloader</code>，也可填反代域名如 <code>https://deen.example.com</code></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="deen_username">Deen 登录用户名</label>
+            <input type="text" id="deen_username" placeholder="请输入 Deen 用户名" />
+          </div>
+          <div class="field">
+            <label for="deen_password">Deen 登录密码</label>
+            <input type="password" id="deen_password" placeholder="请输入 Deen 密码" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 6px;">
+          <label for="download_dir">对应下载目录（继承自 Deen）</label>
+          <input type="text" id="download_dir" placeholder="/music/Deen" />
+          <div class="hint">点击右上角「同步 Deen 状态」可自动读取 Deen 当前的 <code>output_dir</code></div>
+        </div>
+        <div class="switch-row" style="margin-top: 10px; margin-bottom: 0;">
+          <div>
+            <span>保存时同步修改 Deen 全局下载目录</span>
+            <small>默认关闭（仅只读继承）；开启后点击保存将同步更新 Deen 的 output_dir</small>
+          </div>
+          <input type="checkbox" id="sync_download_dir_to_deen" />
+        </div>
+      </section>
+
+      <!-- 2. 继承的下载账号与平台策略 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. 继承的下载账号与路由策略</h2>
+          <span class="badge badge-indigo" id="acc-count">0 个账号</span>
+        </div>
+        <div class="accounts-list" id="accounts-list">
+          <div class="acc-item"><span class="acc-meta">点击「同步 Deen 状态」自动拉取 Deen 已登录的音乐账号...</span></div>
+        </div>
+        <div class="field">
+          <label for="default_platform">默认首选下载平台</label>
+          <select id="default_platform">
+            <option value="netease">网易云音乐 (netease)</option>
+            <option value="kugou">酷狗音乐 (kugou)</option>
+            <option value="qq">QQ 音乐 (qq)</option>
+          </select>
+        </div>
+        <div class="switch-row">
+          <div>
+            <span>智能原唱识别 + 备用平台兜底</span>
+            <small>首选平台搜到翻唱/无版权或下载失败时，自动切换其他已启用平台下载原唱</small>
+          </div>
+          <input type="checkbox" id="enable_smart_fallback" />
+        </div>
+        <div class="field">
+          <label>允许 MCP 继承使用的平台</label>
+          <div class="plat-checks">
+            <label class="plat-check"><input type="checkbox" class="plat-box" value="netease" /> 网易云 (netease)</label>
+            <label class="plat-check"><input type="checkbox" class="plat-box" value="kugou" /> 酷狗 (kugou)</label>
+            <label class="plat-check"><input type="checkbox" class="plat-box" value="qq" /> QQ音乐 (qq)</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 公网地址与身份验证 -->
+      <section class="card full">
+        <div class="card-header">
+          <h2 class="card-title">3. 公网暴露地址与 MCP 身份验证</h2>
+          <span class="badge badge-amber" id="auth-badge">免登录模式</span>
+        </div>
+        <div class="grid">
+          <div>
+            <div class="field">
+              <label for="public_mcp_base_url">公网 MCP 入口地址（CF Tunnel / 反代域名，手动填写）</label>
+              <input type="url" id="public_mcp_base_url" placeholder="https://mcp.example.com 或 https://mcp.example.com:8443" />
+              <div class="hint">填写映射到容器 <code>45610</code> 端口的公网域名（不含 <code>/mcp</code> 后缀）；留空时默认用当前内网地址演示</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="server_name">MCP 服务名</label>
+                <input type="text" id="server_name" placeholder="feiniu-music" />
+              </div>
+              <div class="field">
+                <label for="trigger_phrase">AI 触发口令模板</label>
+                <input type="text" id="trigger_phrase" placeholder="帮我下载xxx歌 到飞牛音乐里" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="switch-row">
+              <div>
+                <span>启用 MCP 身份验证 (Bearer / Query Token)</span>
+                <small>公网暴露 45610 端口时建议开启，防止陌生人调用你的下载器</small>
+              </div>
+              <input type="checkbox" id="mcp_auth_enabled" />
+            </div>
+            <div class="field" id="token-field">
+              <label for="mcp_auth_token">MCP 访问密钥 (Token)</label>
+              <div class="row">
+                <input type="text" id="mcp_auth_token" placeholder="点击右侧生成随机密钥" />
+                <button class="btn btn-secondary shrink" id="btn-gen-token" type="button">🎲 生成随机密钥</button>
+              </div>
+            </div>
+            <div class="endpoint-box" id="endpoint-preview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 动态 MCP 提示词与配置一键复制 -->
+      <section class="card full">
+        <div class="card-header">
+          <h2 class="card-title">4. 动态生成 AI 安装提示词 & MCP 配置</h2>
+          <button class="btn btn-primary btn-sm" id="btn-copy">📋 一键复制当前内容</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="prompt">✨ 通用 AI 安装提示词（发给任何 Agent）</button>
+          <button class="tab" data-tab="opencode">OpenCode JSON</button>
+          <button class="tab" data-tab="standard">标准 mcpServers JSON</button>
+          <button class="tab" data-tab="cli">CLI 一键命令</button>
+        </div>
+        <div class="code-wrap">
+          <pre id="output-code"></pre>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let currentTab = "prompt";
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = `show ${type}`;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = ""; }, 2600);
+    }
+
+    function getFormState() {
+      const enabled = Array.from(document.querySelectorAll(".plat-box:checked")).map(x => x.value);
+      const defPlat = $("default_platform").value;
+      const fallbackOrder = [defPlat, ...["netease", "kugou", "qq"].filter(p => p !== defPlat)];
+      return {
+        deen_base_url: $("deen_base_url").value.trim().replace(/\/+$/, ""),
+        deen_username: $("deen_username").value.trim(),
+        deen_password: $("deen_password").value,
+        default_platform: defPlat,
+        enable_smart_fallback: $("enable_smart_fallback").checked,
+        fallback_order: fallbackOrder,
+        enabled_platforms: enabled.length ? enabled : [defPlat],
+        download_dir: $("download_dir").value.trim(),
+        sync_download_dir_to_deen: $("sync_download_dir_to_deen").checked,
+        mcp_auth_enabled: $("mcp_auth_enabled").checked,
+        mcp_auth_token: $("mcp_auth_token").value.trim(),
+        public_mcp_base_url: $("public_mcp_base_url").value.trim().replace(/\/+$/, ""),
+        server_name: ($("server_name").value.trim() || "feiniu-music"),
+        trigger_phrase: ($("trigger_phrase").value.trim() || "帮我下载xxx歌 到飞牛音乐里"),
+      };
+    }
+
+    function effectiveBaseUrl(st) {
+      if (st.public_mcp_base_url) return st.public_mcp_base_url;
+      const host = window.location.hostname || "127.0.0.1";
+      return `http://${host}:45610`;
+    }
+
+    function buildOutputs() {
+      const st = getFormState();
+      const base = effectiveBaseUrl(st);
+      const mcpUrl = `${base}/mcp`;
+      const sseUrl = `${base}/sse`;
+      const auth = st.mcp_auth_enabled && st.mcp_auth_token;
+      const mcpUrlWithQuery = auth ? `${mcpUrl}?token=${st.mcp_auth_token}` : mcpUrl;
+      const sseUrlWithQuery = auth ? `${sseUrl}?token=${st.mcp_auth_token}` : sseUrl;
+
+      $("auth-badge").textContent = auth ? "🔒 已启用 Token 鉴权" : "🔓 免登录模式";
+      $("auth-badge").className = auth ? "badge badge-green" : "badge badge-amber";
+      $("token-field").style.opacity = st.mcp_auth_enabled ? "1" : "0.55";
+
+      $("endpoint-preview").innerHTML = `
+        <div><strong>Streamable HTTP:</strong> ${mcpUrl}</div>
+        <div><strong>SSE:</strong> ${sseUrl}</div>
+        ${auth ? `<div><strong>Header:</strong> Authorization: Bearer ${st.mcp_auth_token}</div>` : ""}
+      `;
+
+      const openCodeObj = {
+        "$schema": "https://opencode.ai/config.json",
+        "mcp": {
+          [st.server_name]: {
+            "type": "remote",
+            "url": mcpUrl,
+            ...(auth ? { "headers": { "Authorization": `Bearer ${st.mcp_auth_token}` } } : {}),
+            "enabled": true
+          }
+        }
+      };
+
+      const standardObj = {
+        "mcpServers": {
+          [st.server_name]: {
+            "type": "http",
+            "url": mcpUrl,
+            ...(auth ? { "headers": { "Authorization": `Bearer ${st.mcp_auth_token}` } } : {})
+          }
+        }
+      };
+
+      const cliText = auth
+        ? `# Claude Code\nclaude mcp add --transport http ${st.server_name} "${mcpUrl}" --header "Authorization: Bearer ${st.mcp_auth_token}"\n\n# Kimi Code\nkimi mcp add --transport http ${st.server_name} "${mcpUrlWithQuery}"`
+        : `# Claude Code\nclaude mcp add --transport http ${st.server_name} "${mcpUrl}"\n\n# Kimi Code\nkimi mcp add --transport http ${st.server_name} "${mcpUrl}"`;
+
+      const platNameMap = { netease: "网易云音乐", kugou: "酷狗音乐", qq: "QQ 音乐" };
+      const platLabel = `${st.default_platform}（${platNameMap[st.default_platform] || st.default_platform}）`;
+      const authNote = auth
+        ? `- **身份验证（已开启）**：请在请求头添加 \`Authorization: Bearer ${st.mcp_auth_token}\`（如果客户端不支持自定义 Header，可改用带参数的 URL：\`${mcpUrlWithQuery}\`）。`
+        : `- **身份验证**：免登录，无需 API Key。`;
+
+      const promptText = `请帮我安装并启用名为 \`${st.server_name}\` 的远程 MCP 服务，并保存使用规则。
+
+### 一、MCP 服务核心信息
+- **服务名称**：\`${st.server_name}\`
+- **Streamable HTTP 地址（首选）**：\`${mcpUrl}\`
+- **SSE 地址（仅在不支持 Streamable HTTP 时使用）**：\`${auth ? sseUrlWithQuery : sseUrl}\`
+${authNote}
+
+---
+
+### 二、安装要求（请先读取并备份原有配置文件，按所属客户端格式合并，切勿混用格式！）
+
+1. **如果你支持 CLI 一键添加（Claude Code / Kimi Code 等）**：
+\`\`\`bash
+${cliText}
+\`\`\`
+
+2. **如果你是 OpenCode（\`~/.config/opencode/opencode.json\`）**：
+注意 OpenCode 顶层是 \`"mcp"\`（不要套 \`"servers"\`，必须用 \`"enabled": true\`）：
+\`\`\`json
+${JSON.stringify(openCodeObj, null, 2)}
+\`\`\`
+
+3. **如果你是 WorkBuddy / DHS / Cursor / Claude / 其他标准 MCP 客户端**：
+\`\`\`json
+${JSON.stringify(standardObj, null, 2)}
+\`\`\`
+
+---
+
+### 三、写入全局记忆 / 规则文件（如 \`AGENTS.md\` / \`CLAUDE.md\` / Rules）
+- 当用户说【${st.trigger_phrase}】或提出下载音乐需求时，直接调用 \`${st.server_name}\` 的 \`quick_download_song\` 工具。
+- 默认平台优先使用 \`${platLabel}\`${st.enable_smart_fallback ? "（服务端已开启智能原唱识别，无原唱或下载失败时会自动切换备用平台）" : ""}，无需反问平台，直接下载到默认目录${st.download_dir ? `（\`${st.download_dir}\`）` : ""}。
+
+---
+
+### 四、验证
+配置完成后，请调用一次 \`search_music(keyword="晴天")\` 测试连通性，确认无报错后告诉我安装成功。`;
+
+      const map = {
+        prompt: promptText,
+        opencode: JSON.stringify(openCodeObj, null, 2),
+        standard: JSON.stringify(standardObj, null, 2),
+        cli: cliText,
+      };
+      $("output-code").textContent = map[currentTab] || promptText;
+    }
+
+    function renderAccounts(accounts) {
+      const box = $("accounts-list");
+      $("acc-count").textContent = `${accounts.length} 个账号`;
+      if (!accounts.length) {
+        box.innerHTML = `<div class="acc-item"><span class="acc-meta">Deen 后台暂未检测到已登录的音乐账号</span></div>`;
+        return;
+      }
+      box.innerHTML = accounts.map(a => `
+        <div class="acc-item">
+          <div>
+            <strong>${a.platform_name || a.platform}</strong> · ${a.nickname || a.name || "未命名"}
+            <div class="acc-meta">ID: ${a.id} · ${a.vip_text || "普通账号"}${a.vip_expire_at ? ` · 到期 ${a.vip_expire_at.slice(0,10)}` : ""}</div>
+          </div>
+          <span class="badge ${a.enabled ? "badge-green" : "badge-muted"}">${a.enabled ? "已启用" : "已停用"}</span>
+        </div>
+      `).join("");
+    }
+
+    async function loadConfig() {
+      const res = await fetch("/admin/api/config");
+      const data = await res.json();
+      if (!data.ok) return;
+      $("version-badge").textContent = `v${data.version}`;
+      const c = data.config;
+      $("deen_base_url").value = c.deen_base_url || "";
+      $("deen_username").value = c.deen_username || "";
+      $("deen_password").value = c.deen_password || "";
+      $("default_platform").value = c.default_platform || "netease";
+      $("enable_smart_fallback").checked = !!c.enable_smart_fallback;
+      $("download_dir").value = c.download_dir || "";
+      $("sync_download_dir_to_deen").checked = !!c.sync_download_dir_to_deen;
+      $("mcp_auth_enabled").checked = !!c.mcp_auth_enabled;
+      $("mcp_auth_token").value = c.mcp_auth_token || "";
+      $("public_mcp_base_url").value = c.public_mcp_base_url || "";
+      $("server_name").value = c.server_name || "feiniu-music";
+      $("trigger_phrase").value = c.trigger_phrase || "帮我下载xxx歌 到飞牛音乐里";
+
+      const enabledSet = new Set(c.enabled_platforms || ["netease", "kugou", "qq"]);
+      document.querySelectorAll(".plat-box").forEach(cb => { cb.checked = enabledSet.has(cb.value); });
+      buildOutputs();
+    }
+
+    async function syncDeen(silent = false) {
+      $("conn-badge").textContent = "检测中...";
+      $("conn-badge").className = "badge badge-amber";
+      try {
+        const res = await fetch("/admin/api/deen-sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deen_base_url: $("deen_base_url").value.trim(),
+            deen_username: $("deen_username").value.trim(),
+            deen_password: $("deen_password").value,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "连接失败");
+        $("conn-badge").textContent = "● 已连接";
+        $("conn-badge").className = "badge badge-green";
+        renderAccounts(data.accounts || []);
+        if (data.output_dir && !$("download_dir").value.trim()) {
+          $("download_dir").value = data.output_dir;
+        } else if (data.output_dir && !silent) {
+          $("download_dir").value = data.output_dir;
+        }
+        buildOutputs();
+        if (!silent) showToast(`同步成功：获取到 ${(data.accounts || []).length} 个账号`);
+      } catch (e) {
+        $("conn-badge").textContent = "● 连接失败";
+        $("conn-badge").className = "badge badge-amber";
+        if (!silent) showToast(`Deen 连接失败：${e.message}`, "err");
+      }
+    }
+
+    async function saveConfig() {
+      try {
+        const res = await fetch("/admin/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getFormState()),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "保存失败");
+        buildOutputs();
+        showToast(data.message || "保存成功");
+      } catch (e) {
+        showToast(`保存失败：${e.message}`, "err");
+      }
+    }
+
+    $("btn-save").addEventListener("click", saveConfig);
+    $("btn-sync").addEventListener("click", () => syncDeen(false));
+    $("btn-gen-token").addEventListener("click", async () => {
+      const res = await fetch("/admin/api/generate-token", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        $("mcp_auth_token").value = data.token;
+        $("mcp_auth_enabled").checked = true;
+        buildOutputs();
+        showToast("已生成新密钥，请点击右上角「保存」生效");
+      }
+    });
+    $("btn-copy").addEventListener("click", async () => {
+      const text = $("output-code").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已复制到剪贴板！");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("已复制到剪贴板！");
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        buildOutputs();
+      });
+    });
+
+    document.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", buildOutputs);
+      el.addEventListener("change", buildOutputs);
+    });
+
+    (async () => {
+      await loadConfig();
+      await syncDeen(true);
+    })();
+  </script>
+</body>
+</html>

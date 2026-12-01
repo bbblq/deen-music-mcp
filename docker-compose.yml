@@ -1,0 +1,25 @@
+services:
+  deen-music-mcp:
+    image: bbblq/deen-music-mcp:latest
+    build: .
+    container_name: deen-music-mcp
+    restart: unless-stopped
+    ports:
+      # MCP 服务端口（可安全通过 Cloudflare Tunnel / 反向代理暴露公网，不含任何管理界面）
+      - "45610:45610"
+      # 独立管理 WebUI 端口（建议仅在内网访问，切勿暴露到公网！）
+      - "45611:45611"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      # 以下环境变量仅作为首次启动时的默认值，启动后均可在 WebUI (45611) 中可视化修改并持久化到 /data/config.json
+      - DEEN_BASE_URL=${DEEN_BASE_URL:-http://host.docker.internal:45600/app/deen-music-downloader}
+      - DEEN_USERNAME=${DEEN_USERNAME:-}
+      - DEEN_PASSWORD=${DEEN_PASSWORD:-}
+      - DEFAULT_PLATFORM=${DEFAULT_PLATFORM:-netease}
+      - PUBLIC_MCP_BASE_URL=${PUBLIC_MCP_BASE_URL:-}
+      - MCP_AUTH_ENABLED=${MCP_AUTH_ENABLED:-false}
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN:-}
